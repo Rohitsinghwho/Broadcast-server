@@ -1,12 +1,19 @@
 #!/usr/bin/env node
 import http from "http";
 import { WebSocketServer,WebSocket } from "ws";
-
+import { randomUUID } from "crypto";
+import routeMessageToTarget from "./components/routeMessage";
 
 
 const PORT=8080;
 const server=http.createServer();
 const wss=new WebSocketServer({server});
+
+/**
+ targetId:key:string,
+ value:Their WebSocket connections
+ */
+const clients=new Map<string,WebSocket>();
 
 
 // Broadcast to all clients except the sender
@@ -20,13 +27,23 @@ function broadcastToOthers(message:Buffer|string,excludeWs:WebSocket):void{
         });
 }
 
+
+
+// websocket connection
 wss.on("connection",(ws:WebSocket)=>{
-    console.log("Client connected, Total clients: ",wss.clients.size);
+    const clientId=randomUUID();  //generating random uuid for each client
+    clients.set(clientId,ws);  //storing in map
+
+   console.log(`New client connected: ${clientId}`);
+   console.log("Total clients: ",wss.clients.size);
+
+   ws.send(JSON.stringify({message:"Welcome to the Broadcast Server!",clientId}));
    
     ws.on("message",(message:Buffer|string)=>{
         try {
-            console.log("Received message:",message.toString());
-            broadcastToOthers(message,ws);
+            // console.log("Received message:",message.toString());
+            // broadcastToOthers(message,ws);
+            routeMessageToTarget(message,clientId,ws,clients);
         } catch (error) {
            ws.send(JSON.stringify({error:"Failed to broadcast message"}));
         }
