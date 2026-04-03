@@ -6,11 +6,16 @@
   "author": "",
   "type": "commonjs",
   "main": "index.js",
+  "bin": {
+    "broadcast-server": "./dist/index.js"
+  },
   "scripts": {
-    "start": "",
-    "build":"tsc"
+    "start": "tsx src/index.ts",
+    "build": "tsc",
+    "dev":"tsx watch src/index.ts"
   },
   "dependencies": {
+    "tsx": "^4.21.0",
     "ws": "^8.20.0"
   },
   "devDependencies": {

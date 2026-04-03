@@ -3,7 +3,13 @@
         "module": "commonjs",
         "noImplicitAny": true,
         "removeComments": true,
+        "rootDir": "./src",
+        "outDir": "./dist",
+        "strict": true,
         "sourceMap": true,
         "types": ["node","ws"]
     },
+    "include": [
+        "src/**/*"
+    ]
 }
